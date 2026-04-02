@@ -3,95 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>高级交互式行程规划器 - 云端同步版</title>
+    <title>高级交互式行程规划器 - 私密安全版</title>
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
     <style>
-        body, html {
-            height: 100vh; width: 100vw; margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex; overflow: hidden; background-color: #eaeaea;
+        body, html { height: 100vh; width: 100vw; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; overflow: hidden; background-color: #eaeaea; }
+        
+        /* 登录遮罩层样式 */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #ffffff; z-index: 9999; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
         }
-        #sidebar {
-            width: 380px; background-color: #ffffff; padding: 20px;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 2;
-            display: flex; flex-direction: column; flex-shrink: 0;
-            overflow-y: auto; 
+        .login-btn {
+            background-color: #4285F4; color: white; padding: 12px 24px;
+            font-size: 16px; font-weight: bold; border: none; border-radius: 4px;
+            cursor: pointer; display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); margin-top: 20px;
         }
+        .login-btn:hover { background-color: #3367d6; }
+        
+        #sidebar { width: 380px; background-color: #ffffff; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 2; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
         #map-container { flex-grow: 1; height: 100%; position: relative; }
         #map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
         
         .control-group { margin-bottom: 15px; }
         .control-group label { font-size: 14px; font-weight: bold; display: block; margin-bottom: 5px; color: #333; }
         select, input[type="date"] { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px; box-sizing: border-box;}
-        
         #pac-container { margin-bottom: 15px; width: 100%; }
-        
         #itinerary-list, #saved-trips-list { list-style: none; padding: 0; margin: 0; }
         
-        .itinerary-item {
-            background: #f9f9f9; padding: 12px; margin-bottom: 8px;
-            border-radius: 6px; border: 1px solid #eee;
-            display: flex; flex-direction: column; gap: 8px;
-        }
+        .itinerary-item { background: #f9f9f9; padding: 12px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #eee; display: flex; flex-direction: column; gap: 8px; }
         .item-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px;}
         .item-actions { display: flex; gap: 5px; align-items: center;}
-        .item-actions button {
-            background-color: #e0e0e0; border: none; padding: 4px 8px; 
-            border-radius: 4px; cursor: pointer; font-size: 12px;
-        }
+        .item-actions button { background-color: #e0e0e0; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
         .item-actions button:hover { background-color: #d0d0d0; }
         .item-actions .delete-btn { background-color: #ff4d4d; color: white; }
-        .item-actions .delete-btn:hover { background-color: #cc0000; }
-        
         .time-input { padding: 4px; border: 1px solid #ccc; border-radius: 4px; }
         
-        .route-leg-info {
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 12px; color: #666; padding: 8px 10px; 
-            border-left: 3px solid #1a73e8; background-color: #f1f3f4;
-            margin: 5px 0 10px 20px; border-radius: 0 4px 4px 0;
-        }
-
-        .info-window-btn {
-            background-color: #1a73e8; color: white; border: none; 
-            padding: 8px 16px; border-radius: 4px; cursor: pointer; 
-            width: 100%; font-weight: bold; margin-top: 10px;
-        }
-        .info-window-btn:hover { background-color: #1557b0; }
-        
-        .gmaps-jump-btn {
-            padding: 8px 12px; background-color: #34a853; color: white; 
-            border: none; border-radius: 4px; cursor: pointer; 
-            font-weight: bold; font-size: 13px; height: 35px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .gmaps-jump-btn:hover { background-color: #2b8c45; }
-
-        .segment-jump-btn {
-            background-color: #e8f0fe; color: #1a73e8; border: 1px solid #d2e3fc;
-            padding: 4px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11px;
-            white-space: nowrap; text-decoration: none; display: inline-block;
-        }
-        .segment-jump-btn:hover { background-color: #d2e3fc; }
-
+        .route-leg-info { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #666; padding: 8px 10px; border-left: 3px solid #1a73e8; background-color: #f1f3f4; margin: 5px 0 10px 20px; border-radius: 0 4px 4px 0; }
+        .info-window-btn { background-color: #1a73e8; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; }
+        .gmaps-jump-btn { padding: 8px 12px; background-color: #34a853; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; height: 35px; display: flex; align-items: center; justify-content: center; }
+        .segment-jump-btn { background-color: #e8f0fe; color: #1a73e8; border: 1px solid #d2e3fc; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11px; white-space: nowrap; text-decoration: none; display: inline-block; }
         .save-trip-section { margin-top: 20px; padding-top: 15px; border-top: 2px dashed #ccc; }
         .save-btn { background-color: #fbbc05; color: #333; width: 100%; margin-top: 10px; }
-        .save-btn:hover { background-color: #e0a800; }
-
         .saved-trip-card { background: #fff; padding: 12px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ddd; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         .saved-trip-date { font-weight: bold; color: #1a73e8; font-size: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #eee;}
         .segment-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #f0f0f0; }
         .segment-row:last-child { border-bottom: none; }
         .segment-text { font-size: 13px; color: #333; flex-grow: 1; padding-right: 10px; }
-        
-        /* 新增：云端同步状态提示 */
         #sync-status { font-size: 11px; color: #888; text-align: center; margin-top: 5px; }
     </style>
 </head>
 <body>
 
+    <div id="login-overlay">
+        <h1 style="color: #1a73e8; margin-bottom: 10px;">🗺️ 我的私人行程规划库</h1>
+        <p style="color: #666; margin-bottom: 30px;">私密数据，仅限机主本人访问</p>
+        <button class="login-btn" onclick="window.loginWithGoogle()">
+            <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.7 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+            使用 Google 账号验证身份
+        </button>
+        <p id="login-error" style="color: red; font-size: 12px; margin-top: 15px; display: none;"></p>
+    </div>
+
     <div id="sidebar">
-        <h2 style="margin-top: 0; color: #1a73e8;">🗺️ 我的行程规划</h2>
+        <h2 style="margin-top: 0; color: #1a73e8; display: flex; justify-content: space-between; align-items: center;">
+            🗺️ 行程规划
+            <button onclick="window.logoutGoogle()" style="font-size:12px; background:none; border:none; color:#888; cursor:pointer; text-decoration:underline;">退出登录</button>
+        </h2>
         
         <div class="control-group">
             <label for="travel-mode">全局交通方式预览：</label>
@@ -126,7 +105,7 @@
         <h3 style="margin-top: 25px; border-bottom: 2px solid #1a73e8; padding-bottom: 5px;">📚 我的行程档案库</h3>
         <ul id="saved-trips-list"></ul>
         
-        <div id="sync-status">☁️ 正在连接云端数据库...</div>
+        <div id="sync-status">☁️ 等待登录同步...</div>
     </div>
 
     <div id="map-container">
@@ -134,11 +113,11 @@
     </div>
 
     <script type="module">
-        // 1. 引入 Firebase 核心服务与数据库服务
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        // 【新增】：引入 Auth 登录服务组件
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // 2. 配置你的专属 Firebase
         const firebaseConfig = {
           apiKey: "AIzaSyBqpgj-rxX2CPIZ1fOnzPd8VbMSSElcHUs",
           authDomain: "my-first-project-491811.firebaseapp.com",
@@ -149,114 +128,118 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app); // 获取数据库实例
-
-        let map;
-        let geocoder;
-        let directionsService;
-        let directionRenderers = [];
-        let savedMarkers = [];
-        let tempMarker;
-        let infoWindow;
-        let currentPendingPlace = null; 
+        const db = getFirestore(app);
         
+        // 初始化 Auth
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        let map, geocoder, directionsService, directionRenderers = [], savedMarkers = [], tempMarker, infoWindow, currentPendingPlace = null; 
         let itineraryData = []; 
         let savedTrips = [];    
 
-        // ================= 云端同步核心代码 =================
-        function updateSyncStatus(msg) {
-            document.getElementById('sync-status').innerText = msg;
-        }
+        // ================= 身份验证与登录状态监听 =================
+        window.loginWithGoogle = function() {
+            const errorMsg = document.getElementById('login-error');
+            errorMsg.style.display = 'none';
+            signInWithPopup(auth, provider).catch((error) => {
+                errorMsg.innerText = "登录失败: " + error.message;
+                errorMsg.style.display = 'block';
+            });
+        };
 
-        // 异步存入云端
+        window.logoutGoogle = function() {
+            signOut(auth).then(() => {
+                // 退出时清空本地内存数据并显示登录层
+                itineraryData = []; savedTrips = [];
+                window.renderItinerary(); window.renderSavedTrips();
+                document.getElementById('login-overlay').style.display = 'flex';
+            });
+        };
+
+        // 监听用户的登录状态变化
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // 如果用户已登录，隐藏遮罩层
+                document.getElementById('login-overlay').style.display = 'none';
+                updateSyncStatus(`✅ 已登录: ${user.email}`);
+                // 此时再去云端拉取数据
+                loadFromCloud();
+            } else {
+                // 如果未登录，显示遮罩层拦截操作
+                document.getElementById('login-overlay').style.display = 'flex';
+                updateSyncStatus("🔒 请先登录");
+            }
+        });
+
+        // ================= 云端同步核心代码 =================
+        function updateSyncStatus(msg) { document.getElementById('sync-status').innerText = msg; }
+
         async function saveToCloud() {
+            if (!auth.currentUser) return; // 未登录不保存
             updateSyncStatus("☁️ 正在同步到云端...");
             try {
-                // 将数据存入 travelPlanner 集合中的唯一的 myData 文档
-                await setDoc(doc(db, "travelPlanner", "myData"), {
-                    draft: itineraryData,
-                    trips: savedTrips
+                // 存入云端时，为了安全，以用户的专属 ID (uid) 作为文档名存储
+                await setDoc(doc(db, "travelPlanner", auth.currentUser.uid), {
+                    draft: itineraryData, trips: savedTrips
                 });
                 updateSyncStatus("✅ 云端同步完成");
             } catch (e) {
-                console.error("同步失败", e);
-                updateSyncStatus("❌ 云端同步失败");
+                console.error(e);
+                updateSyncStatus("❌ 权限拒绝或同步失败");
+                if(e.code === 'permission-denied') {
+                    alert("权限不足！请确认您使用的谷歌邮箱是否与数据库规则中设置的邮箱完全一致。");
+                }
             }
         }
 
-        // 从云端读取
         async function loadFromCloud() {
+            if (!auth.currentUser) return;
             updateSyncStatus("☁️ 正在读取云端数据...");
             try {
-                const docSnap = await getDoc(doc(db, "travelPlanner", "myData"));
+                // 读取时，也只读取自己 UID 下的数据
+                const docSnap = await getDoc(doc(db, "travelPlanner", auth.currentUser.uid));
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    if (data.draft) {
-                        itineraryData = data.draft.map(item => ({
-                            ...item, location: { lat: item.location.lat, lng: item.location.lng }
-                        }));
-                    }
-                    if (data.trips) {
-                        savedTrips = data.trips;
-                    }
+                    if (data.draft) itineraryData = data.draft.map(item => ({ ...item, location: { lat: item.location.lat, lng: item.location.lng } }));
+                    if (data.trips) savedTrips = data.trips;
                 }
-                updateSyncStatus("✅ 已连接云端");
-                // 渲染界面
-                window.renderItinerary();
-                window.renderSavedTrips();
-                window.calculateAndDisplayRoute();
+                updateSyncStatus("✅ 数据已同步");
+                window.renderItinerary(); window.renderSavedTrips(); window.calculateAndDisplayRoute();
             } catch (e) {
-                console.error("读取失败", e);
-                updateSyncStatus("❌ 云端读取失败");
+                console.error(e); updateSyncStatus("❌ 读取失败，可能是非授权邮箱");
             }
         }
 
-        // ================= 地图初始化 =================
+        // ================= 地图初始化与其他业务逻辑 (保持不变) =================
         window.initAutocomplete = async function() {
             const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
             const { PlaceAutocompleteElement } = await google.maps.importLibrary("places");
 
             map = new google.maps.Map(document.getElementById("map"), {
-                center: { lat: 1.3521, lng: 103.8198 },
-                zoom: 12,
-                mapTypeControl: false,
-                mapId: "DEMO_MAP_ID" 
+                center: { lat: 1.3521, lng: 103.8198 }, zoom: 12, mapTypeControl: false, mapId: "DEMO_MAP_ID" 
             });
-            
-            geocoder = new google.maps.Geocoder();
-            directionsService = new google.maps.DirectionsService();
-            infoWindow = new google.maps.InfoWindow();
-            tempMarker = new AdvancedMarkerElement({ map: null });
+            geocoder = new google.maps.Geocoder(); directionsService = new google.maps.DirectionsService();
+            infoWindow = new google.maps.InfoWindow(); tempMarker = new AdvancedMarkerElement({ map: null });
 
-            const autocomplete = new PlaceAutocompleteElement();
-            document.getElementById("pac-container").appendChild(autocomplete);
+            const autocomplete = new PlaceAutocompleteElement(); document.getElementById("pac-container").appendChild(autocomplete);
             
             autocomplete.addEventListener("gmp-placeselect", async (event) => {
-                const place = event.place;
-                if (!place) return;
+                const place = event.place; if (!place) return;
                 await place.fetchFields({ fields: ['displayName', 'location', 'viewport'] });
-                if (place.location) {
-                    map.panTo(place.location); map.setZoom(16); 
-                    window.showPreviewWindow(place.displayName || "未知地点", place.location);
-                } else if (place.viewport) { map.fitBounds(place.viewport); }
+                if (place.location) { map.panTo(place.location); map.setZoom(16); window.showPreviewWindow(place.displayName || "未知地点", place.location); } 
+                else if (place.viewport) { map.fitBounds(place.viewport); }
             });
 
             document.getElementById("search-wrapper").addEventListener("keydown", (event) => {
                 if (event.key === "Enter") {
-                    event.preventDefault(); 
-                    let query = autocomplete.value;
-                    if (!query && autocomplete.shadowRoot) {
-                        const innerInput = autocomplete.shadowRoot.querySelector('input');
-                        if (innerInput) query = innerInput.value;
-                    }
+                    event.preventDefault(); let query = autocomplete.value;
+                    if (!query && autocomplete.shadowRoot) { const innerInput = autocomplete.shadowRoot.querySelector('input'); if (innerInput) query = innerInput.value; }
                     if (!query || query.trim() === "") return;
-
                     geocoder.geocode({ address: query }, (results, status) => {
                         if (status === "OK" && results[0]) {
-                            const location = results[0].geometry.location;
-                            const name = results[0].address_components[0].short_name || query;
-                            map.panTo(location); map.setZoom(16);
-                            window.showPreviewWindow(name, location);
+                            const location = results[0].geometry.location; const name = results[0].address_components[0].short_name || query;
+                            map.panTo(location); map.setZoom(16); window.showPreviewWindow(name, location);
                         } else { window.alert("未找到该地点。"); }
                     });
                 }
@@ -265,213 +248,99 @@
             map.addListener("click", async (event) => {
                 const clickedLocation = event.latLng;
                 if (event.placeId) {
-                    event.stop(); 
-                    const place = new google.maps.places.Place({ id: event.placeId });
+                    event.stop(); const place = new google.maps.places.Place({ id: event.placeId });
                     await place.fetchFields({ fields: ['displayName', 'location'] });
                     window.showPreviewWindow(place.displayName || "选定地点", place.location || clickedLocation);
                 } else {
                     geocoder.geocode({ location: clickedLocation }, (results, status) => {
-                        let placeName = "已选定位置";
-                        if (status === "OK" && results[0]) { placeName = results[0].address_components[0].short_name; }
+                        let placeName = "已选定位置"; if (status === "OK" && results[0]) { placeName = results[0].address_components[0].short_name; }
                         window.showPreviewWindow(placeName, clickedLocation);
                     });
                 }
             });
 
             document.getElementById('trip-date').valueAsDate = new Date();
-            
-            // 地图加载完后，请求云端数据
-            loadFromCloud();
         }
 
-        // ================= UI 操作逻辑 (挂载到 window 供 HTML 调用) =================
         window.saveTripRecord = function() {
-            if (itineraryData.length === 0) { window.alert("当前草稿为空，请先添加地点！"); return; }
+            if (itineraryData.length === 0) { window.alert("当前草稿为空！"); return; }
             const dateStr = document.getElementById("trip-date").value;
-            if (!dateStr) { window.alert("请为您的行程指定一个日期！"); return; }
-
-            const currentMode = document.getElementById("travel-mode").value;
-            const newTrip = {
-                id: Date.now(),
-                date: dateStr,
-                mode: currentMode,
-                places: JSON.parse(JSON.stringify(itineraryData)) 
-            };
-
-            savedTrips.push(newTrip);
-            savedTrips.sort((a, b) => new Date(b.date) - new Date(a.date));
-            saveToCloud(); // 存入云端
-            window.renderSavedTrips();
-            
-            if(confirm("行程归档成功！是否要清空当前草稿？")) {
-                window.clearCurrentItinerary(true);
-            }
+            if (!dateStr) { window.alert("请指定日期！"); return; }
+            const newTrip = { id: Date.now(), date: dateStr, mode: document.getElementById("travel-mode").value, places: JSON.parse(JSON.stringify(itineraryData)) };
+            savedTrips.push(newTrip); savedTrips.sort((a, b) => new Date(b.date) - new Date(a.date));
+            saveToCloud(); window.renderSavedTrips();
+            if(confirm("行程归档成功！是否要清空当前草稿？")) window.clearCurrentItinerary(true);
         };
 
         window.openSegmentInMaps = function(lat1, lng1, lat2, lng2, mode) {
-            const url = `https://www.google.com/maps/dir/?api=1&origin=${lat1},${lng1}&destination=${lat2},${lng2}&travelmode=${mode.toLowerCase()}`;
-            window.open(url, '_blank');
+            window.open(`https://www.google.com/maps/dir/?api=1&origin=${lat1},${lng1}&destination=${lat2},${lng2}&travelmode=${mode.toLowerCase()}`, '_blank');
         };
 
         window.renderSavedTrips = function() {
-            const listEl = document.getElementById("saved-trips-list");
-            listEl.innerHTML = "";
+            const listEl = document.getElementById("saved-trips-list"); listEl.innerHTML = "";
             if (savedTrips.length === 0) { listEl.innerHTML = "<p style='font-size:13px; color:#888;'>暂无归档的行程。</p>"; return; }
-
             savedTrips.forEach((trip) => {
-                const li = document.createElement("li");
-                li.className = "saved-trip-card";
-                let htmlContent = `
-                    <div class="saved-trip-date">
-                        <span>📅 ${trip.date}</span>
-                        <button class="delete-btn" style="background:#ff4d4d; color:white; border:none; border-radius:4px; padding:3px 6px; cursor:pointer;" onclick="window.deleteSavedTrip(${trip.id})">删除</button>
-                    </div>`;
-
-                if (trip.places.length < 2) {
-                    htmlContent += `<div style="font-size:13px; color:#666; margin-top:5px;">📍 ${trip.places[0].name} (单一地点)</div>`;
-                } else {
+                const li = document.createElement("li"); li.className = "saved-trip-card";
+                let htmlContent = `<div class="saved-trip-date"><span>📅 ${trip.date}</span><button class="delete-btn" style="background:#ff4d4d; color:white; border:none; border-radius:4px; padding:3px 6px; cursor:pointer;" onclick="window.deleteSavedTrip(${trip.id})">删除</button></div>`;
+                if (trip.places.length < 2) { htmlContent += `<div style="font-size:13px; color:#666; margin-top:5px;">📍 ${trip.places[0].name} (单一地点)</div>`; } 
+                else {
                     for(let i = 0; i < trip.places.length - 1; i++) {
                         const p1 = trip.places[i]; const p2 = trip.places[i+1];
-                        htmlContent += `
-                            <div class="segment-row">
-                                <span class="segment-text"><strong>${i+1}.</strong> ${p1.name} <br>➔ <strong>${i+2}.</strong> ${p2.name}</span>
-                                <button class="segment-jump-btn" onclick="window.openSegmentInMaps(${p1.location.lat}, ${p1.location.lng}, ${p2.location.lat}, ${p2.location.lng}, '${trip.mode}')">↗️ 导航此段</button>
-                            </div>`;
+                        htmlContent += `<div class="segment-row"><span class="segment-text"><strong>${i+1}.</strong> ${p1.name} <br>➔ <strong>${i+2}.</strong> ${p2.name}</span><button class="segment-jump-btn" onclick="window.openSegmentInMaps(${p1.location.lat}, ${p1.location.lng}, ${p2.location.lat}, ${p2.location.lng}, '${trip.mode}')">↗️ 导航此段</button></div>`;
                     }
                 }
                 li.innerHTML = htmlContent; listEl.appendChild(li);
             });
         }
 
-        window.deleteSavedTrip = function(id) {
-            if(confirm("确定要删除这条行程记录吗？")) {
-                savedTrips = savedTrips.filter(t => t.id !== id);
-                saveToCloud(); window.renderSavedTrips();
-            }
-        };
-
-        window.clearCurrentItinerary = function(silent = false) {
-            if(silent || confirm("确定要清空当前草稿吗？")) {
-                itineraryData = [];
-                saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute();
-            }
-        }
-
-        window.showPreviewWindow = function(name, location) {
-            currentPendingPlace = { name: name, location: location };
-            tempMarker.position = location; tempMarker.map = map;
-            infoWindow.setContent(`
-                <div style="padding: 5px; min-width: 150px; text-align: center;">
-                    <strong style="font-size: 15px; color: #333;">${name}</strong><br>
-                    <button class="info-window-btn" onclick="window.confirmSavePlace()">➕ 添加到草稿</button>
-                </div>`);
-            infoWindow.open({ anchor: tempMarker, map: map, shouldFocus: true });
-        }
-
-        window.confirmSavePlace = function() {
-            if (currentPendingPlace) {
-                window.addPlaceToItinerary(currentPendingPlace.name, currentPendingPlace.location);
-                infoWindow.close(); tempMarker.map = null; currentPendingPlace = null;
-            }
-        };
-
-        window.addPlaceToItinerary = function(name, location) {
-            const id = Date.now();
-            const latLngObj = typeof location.lat === 'function' ? { lat: location.lat(), lng: location.lng() } : location;
-            itineraryData.push({ id, name, location: latLngObj, time: "09:00" });
-            saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute(); 
-        }
-
+        window.deleteSavedTrip = function(id) { if(confirm("确定删除吗？")) { savedTrips = savedTrips.filter(t => t.id !== id); saveToCloud(); window.renderSavedTrips(); } };
+        window.clearCurrentItinerary = function(silent = false) { if(silent || confirm("确定清空吗？")) { itineraryData = []; saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute(); } }
+        window.showPreviewWindow = function(name, location) { currentPendingPlace = { name: name, location: location }; tempMarker.position = location; tempMarker.map = map; infoWindow.setContent(`<div style="padding: 5px; min-width: 150px; text-align: center;"><strong style="font-size: 15px; color: #333;">${name}</strong><br><button class="info-window-btn" onclick="window.confirmSavePlace()">➕ 添加到草稿</button></div>`); infoWindow.open({ anchor: tempMarker, map: map, shouldFocus: true }); }
+        window.confirmSavePlace = function() { if (currentPendingPlace) { window.addPlaceToItinerary(currentPendingPlace.name, currentPendingPlace.location); infoWindow.close(); tempMarker.map = null; currentPendingPlace = null; } };
+        window.addPlaceToItinerary = function(name, location) { const id = Date.now(); const latLngObj = typeof location.lat === 'function' ? { lat: location.lat(), lng: location.lng() } : location; itineraryData.push({ id, name, location: latLngObj, time: "09:00" }); saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute(); }
         window.updateTime = function(index, newTime) { itineraryData[index].time = newTime; saveToCloud(); }
-
-        window.moveItem = function(index, direction) {
-            if (index + direction < 0 || index + direction >= itineraryData.length) return;
-            const temp = itineraryData[index];
-            itineraryData[index] = itineraryData[index + direction];
-            itineraryData[index + direction] = temp;
-            saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute(); 
-        }
-
-        window.removePlace = function(id) {
-            itineraryData = itineraryData.filter(item => item.id !== id);
-            saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute();
-        }
-
+        window.moveItem = function(index, direction) { if (index + direction < 0 || index + direction >= itineraryData.length) return; const temp = itineraryData[index]; itineraryData[index] = itineraryData[index + direction]; itineraryData[index + direction] = temp; saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute(); }
+        window.removePlace = function(id) { itineraryData = itineraryData.filter(item => item.id !== id); saveToCloud(); window.renderItinerary(); window.calculateAndDisplayRoute(); }
+        
         window.renderItinerary = function() {
-            const listEl = document.getElementById("itinerary-list");
-            listEl.innerHTML = ""; 
+            const listEl = document.getElementById("itinerary-list"); listEl.innerHTML = ""; 
             itineraryData.forEach((item, index) => {
                 const li = document.createElement("li");
-                li.innerHTML = `
-                    <div class="itinerary-item">
-                        <div class="item-header">
-                            <span>${index + 1}. ${item.name}</span>
-                            <div class="item-actions">
-                                <button onclick="window.moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button>
-                                <button onclick="window.moveItem(${index}, 1)" ${index === itineraryData.length - 1 ? 'disabled' : ''}>↓</button>
-                                <button class="delete-btn" onclick="window.removePlace(${item.id})">✖</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label style="font-size:12px; color:#555;">游览时间: </label>
-                            <input type="time" class="time-input" value="${item.time}" onchange="window.updateTime(${index}, this.value)">
-                        </div>
-                    </div>
-                `;
-                if (index < itineraryData.length - 1) {
-                    const legInfo = document.createElement("div");
-                    legInfo.id = `leg-info-${index}`;
-                    legInfo.className = "route-leg-info";
-                    legInfo.innerHTML = "<span>计算路线中...</span>";
-                    li.appendChild(legInfo);
-                }
+                li.innerHTML = `<div class="itinerary-item"><div class="item-header"><span>${index + 1}. ${item.name}</span><div class="item-actions"><button onclick="window.moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button><button onclick="window.moveItem(${index}, 1)" ${index === itineraryData.length - 1 ? 'disabled' : ''}>↓</button><button class="delete-btn" onclick="window.removePlace(${item.id})">✖</button></div></div><div><label style="font-size:12px; color:#555;">游览时间: </label><input type="time" class="time-input" value="${item.time}" onchange="window.updateTime(${index}, this.value)"></div></div>`;
+                if (index < itineraryData.length - 1) { const legInfo = document.createElement("div"); legInfo.id = `leg-info-${index}`; legInfo.className = "route-leg-info"; legInfo.innerHTML = "<span>计算路线中...</span>"; li.appendChild(legInfo); }
                 listEl.appendChild(li);
             });
         }
 
         window.calculateAndDisplayRoute = async function() {
             directionRenderers.forEach(r => r.setMap(null)); directionRenderers = []; 
-            
             savedMarkers.forEach(marker => marker.map = null); savedMarkers = [];
             const { PinElement, AdvancedMarkerElement } = await google.maps.importLibrary("marker");
             itineraryData.forEach((item, index) => {
                 const pin = new PinElement({ glyph: `${index + 1}`, background: '#ea4335', borderColor: '#c5221f', glyphColor: 'white' });
-                const marker = new AdvancedMarkerElement({ map: map, position: item.location, title: item.name, content: pin.element });
-                savedMarkers.push(marker);
+                const marker = new AdvancedMarkerElement({ map: map, position: item.location, title: item.name, content: pin.element }); savedMarkers.push(marker);
             });
-
             if (itineraryData.length < 2) return;
             const selectedMode = document.getElementById("travel-mode").value;
-            
             for (let i = 0; i < itineraryData.length - 1; i++) {
-                const origin = itineraryData[i].location;
-                const destination = itineraryData[i+1].location;
+                const origin = itineraryData[i].location; const destination = itineraryData[i+1].location;
                 const request = { origin: origin, destination: destination, travelMode: google.maps.TravelMode[selectedMode] };
                 if (selectedMode === 'TRANSIT') request.transitOptions = { departureTime: new Date() };
-                
                 const jumpBtnHtml = `<button class="segment-jump-btn" onclick="window.openSegmentInMaps(${origin.lat}, ${origin.lng}, ${destination.lat}, ${destination.lng}, '${selectedMode}')">↗️ 导航此段</button>`;
-                
                 try {
                     const response = await directionsService.route(request);
                     const renderer = new google.maps.DirectionsRenderer({ map: map, suppressMarkers: true, preserveViewport: true });
                     renderer.setDirections(response); directionRenderers.push(renderer);
-                    
                     const leg = response.routes[0].legs[0];
                     const legEl = document.getElementById(`leg-info-${i}`);
                     if (legEl) legEl.innerHTML = `<span>⬇ ${selectedMode === 'TRANSIT' ? '🚌' : '🚗'} 距离: ${leg.distance.text}</span> ${jumpBtnHtml}`;
                 } catch (e) {
-                    const legEl = document.getElementById(`leg-info-${i}`);
-                    if (legEl) legEl.innerHTML = `<span>❌ 无法计算此路段路线</span> ${jumpBtnHtml}`;
+                    const legEl = document.getElementById(`leg-info-${i}`); if (legEl) legEl.innerHTML = `<span>❌ 无法计算此路段路线</span> ${jumpBtnHtml}`;
                 }
             }
-            if (itineraryData.length >= 2) {
-                const bounds = new google.maps.LatLngBounds();
-                itineraryData.forEach(item => bounds.extend(item.location)); map.fitBounds(bounds);
-            }
+            if (itineraryData.length >= 2) { const bounds = new google.maps.LatLngBounds(); itineraryData.forEach(item => bounds.extend(item.location)); map.fitBounds(bounds); }
         }
     </script>
-
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCW-jT69rHdYyYjemJffYeCM_M9bhvhglg&libraries=places&v=weekly&loading=async&callback=initAutocomplete" async defer></script>
-
 </body>
 </html>
