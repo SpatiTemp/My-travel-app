@@ -3,35 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>高级交互式行程规划器 - 私密安全版</title>
+    <title>我的行程规划 - 专属密钥版</title>
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
     <style>
         body, html { height: 100vh; width: 100vw; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; overflow: hidden; background-color: #eaeaea; }
         
-        /* 登录遮罩层样式 */
+        /* 密钥登录遮罩层样式 */
         #login-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background-color: #ffffff; z-index: 9999; display: flex;
+            background-color: #f0f4f9; z-index: 9999; display: flex;
             flex-direction: column; justify-content: center; align-items: center;
         }
-        .login-btn {
-            background-color: #4285F4; color: white; padding: 12px 24px;
-            font-size: 16px; font-weight: bold; border: none; border-radius: 4px;
-            cursor: pointer; display: flex; align-items: center; gap: 10px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2); margin-top: 20px;
+        .login-box {
+            background: white; padding: 40px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            text-align: center; width: 300px;
         }
-        .login-btn:hover { background-color: #3367d6; }
+        .pin-input {
+            width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 4px;
+            border: 2px solid #ccc; border-radius: 6px; margin: 20px 0; box-sizing: border-box;
+            outline: none; transition: border-color 0.3s;
+        }
+        .pin-input:focus { border-color: #1a73e8; }
+        .login-btn {
+            background-color: #1a73e8; color: white; padding: 12px; width: 100%;
+            font-size: 16px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer;
+        }
+        .login-btn:hover { background-color: #1557b0; }
         
+        /* 侧边栏及其他原有样式 */
         #sidebar { width: 380px; background-color: #ffffff; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 2; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
         #map-container { flex-grow: 1; height: 100%; position: relative; }
         #map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
-        
         .control-group { margin-bottom: 15px; }
         .control-group label { font-size: 14px; font-weight: bold; display: block; margin-bottom: 5px; color: #333; }
         select, input[type="date"] { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px; box-sizing: border-box;}
         #pac-container { margin-bottom: 15px; width: 100%; }
         #itinerary-list, #saved-trips-list { list-style: none; padding: 0; margin: 0; }
-        
         .itinerary-item { background: #f9f9f9; padding: 12px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #eee; display: flex; flex-direction: column; gap: 8px; }
         .item-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px;}
         .item-actions { display: flex; gap: 5px; align-items: center;}
@@ -39,7 +46,6 @@
         .item-actions button:hover { background-color: #d0d0d0; }
         .item-actions .delete-btn { background-color: #ff4d4d; color: white; }
         .time-input { padding: 4px; border: 1px solid #ccc; border-radius: 4px; }
-        
         .route-leg-info { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #666; padding: 8px 10px; border-left: 3px solid #1a73e8; background-color: #f1f3f4; margin: 5px 0 10px 20px; border-radius: 0 4px 4px 0; }
         .info-window-btn { background-color: #1a73e8; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; }
         .gmaps-jump-btn { padding: 8px 12px; background-color: #34a853; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; height: 35px; display: flex; align-items: center; justify-content: center; }
@@ -56,20 +62,23 @@
 </head>
 <body>
 
-    <div id="login-overlay">
-        <h1 style="color: #1a73e8; margin-bottom: 10px;">🗺️ 我的私人行程规划库</h1>
-        <p style="color: #666; margin-bottom: 30px;">私密数据，仅限机主本人访问</p>
-        <button class="login-btn" onclick="window.loginWithGoogle()">
-            <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.7 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
-            使用 Google 账号验证身份
-        </button>
-        <p id="login-error" style="color: red; font-size: 12px; margin-top: 15px; display: none;"></p>
+    <div id="login-overlay" style="display: none;">
+        <div class="login-box">
+            <h2 style="color: #1a73e8; margin-top: 0;">🗺️ 行程规划空间</h2>
+            <p style="color: #666; font-size: 14px; margin-bottom: 10px;">请输入您的专属提取密钥</p>
+            <p style="color: #999; font-size: 12px; margin: 0;">(相同密钥即进入同一云端房间)</p>
+            
+            <input type="password" id="pin-input" class="pin-input" placeholder="例如: 8888" maxlength="12" onkeypress="if(event.key === 'Enter') window.verifyAndLogin()">
+            
+            <button class="login-btn" onclick="window.verifyAndLogin()">进入地图</button>
+            <p id="login-error" style="color: red; font-size: 12px; margin-top: 15px; display: none;"></p>
+        </div>
     </div>
 
     <div id="sidebar">
         <h2 style="margin-top: 0; color: #1a73e8; display: flex; justify-content: space-between; align-items: center;">
             🗺️ 行程规划
-            <button onclick="window.logoutGoogle()" style="font-size:12px; background:none; border:none; color:#888; cursor:pointer; text-decoration:underline;">退出登录</button>
+            <button onclick="window.logoutPin()" style="font-size:12px; background:none; border:none; color:#888; cursor:pointer; text-decoration:underline;">退出房间</button>
         </h2>
         
         <div class="control-group">
@@ -105,7 +114,7 @@
         <h3 style="margin-top: 25px; border-bottom: 2px solid #1a73e8; padding-bottom: 5px;">📚 我的行程档案库</h3>
         <ul id="saved-trips-list"></ul>
         
-        <div id="sync-status">☁️ 等待登录同步...</div>
+        <div id="sync-status">☁️ 等待同步...</div>
     </div>
 
     <div id="map-container">
@@ -113,10 +122,9 @@
     </div>
 
     <script type="module">
+        // 移除了 Auth 相关的包，我们只需要基础连接和 Firestore 读写
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        // 【新增】：引入 Auth 登录服务组件
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         const firebaseConfig = {
           apiKey: "AIzaSyBqpgj-rxX2CPIZ1fOnzPd8VbMSSElcHUs",
@@ -129,85 +137,96 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-        
-        // 初始化 Auth
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
 
         let map, geocoder, directionsService, directionRenderers = [], savedMarkers = [], tempMarker, infoWindow, currentPendingPlace = null; 
         let itineraryData = []; 
         let savedTrips = [];    
+        
+        // 全局存储当前用户的密钥
+        let userSecretKey = null;
 
-        // ================= 身份验证与登录状态监听 =================
-        window.loginWithGoogle = function() {
+        // ================= 密钥验证与管理 =================
+        
+        // 网页刚加载时：检查本地有没有保存过密钥
+        function checkLocalPinOnLoad() {
+            const savedPin = localStorage.getItem('travel_secret_key');
+            if (savedPin) {
+                userSecretKey = savedPin;
+                document.getElementById('login-overlay').style.display = 'none';
+                loadFromCloud(); // 直接拿着存好的钥匙去开云端的门
+            } else {
+                // 没钥匙，就弹出输入框
+                document.getElementById('login-overlay').style.display = 'flex';
+            }
+        }
+
+        window.verifyAndLogin = function() {
+            const pinInput = document.getElementById('pin-input').value.trim();
             const errorMsg = document.getElementById('login-error');
-            errorMsg.style.display = 'none';
-            signInWithPopup(auth, provider).catch((error) => {
-                errorMsg.innerText = "登录失败: " + error.message;
+            
+            if (pinInput.length < 4) {
+                errorMsg.innerText = "为了安全，密钥至少需要 4 位字符哦！";
                 errorMsg.style.display = 'block';
-            });
+                return;
+            }
+
+            // 存到内存和浏览器的本地缓存里，下次直接进
+            userSecretKey = pinInput;
+            localStorage.setItem('travel_secret_key', userSecretKey);
+            
+            errorMsg.style.display = 'none';
+            document.getElementById('login-overlay').style.display = 'none';
+            
+            // 拿着新钥匙去开门拉取数据
+            loadFromCloud();
         };
 
-        window.logoutGoogle = function() {
-            signOut(auth).then(() => {
-                // 退出时清空本地内存数据并显示登录层
+        window.logoutPin = function() {
+            if(confirm("退出房间后，下次需要重新输入密钥才能访问您的数据。确定退出吗？")) {
+                localStorage.removeItem('travel_secret_key');
+                userSecretKey = null;
                 itineraryData = []; savedTrips = [];
                 window.renderItinerary(); window.renderSavedTrips();
+                updateSyncStatus("🔒 请输入密钥连接");
+                document.getElementById('pin-input').value = ""; // 清空输入框
                 document.getElementById('login-overlay').style.display = 'flex';
-            });
-        };
-
-        // 监听用户的登录状态变化
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // 如果用户已登录，隐藏遮罩层
-                document.getElementById('login-overlay').style.display = 'none';
-                updateSyncStatus(`✅ 已登录: ${user.email}`);
-                // 此时再去云端拉取数据
-                loadFromCloud();
-            } else {
-                // 如果未登录，显示遮罩层拦截操作
-                document.getElementById('login-overlay').style.display = 'flex';
-                updateSyncStatus("🔒 请先登录");
             }
-        });
+        };
 
         // ================= 云端同步核心代码 =================
         function updateSyncStatus(msg) { document.getElementById('sync-status').innerText = msg; }
 
         async function saveToCloud() {
-            if (!auth.currentUser) return; // 未登录不保存
-            updateSyncStatus("☁️ 正在同步到云端...");
+            if (!userSecretKey) return;
+            updateSyncStatus("☁️ 正在同步...");
             try {
-                // 存入云端时，为了安全，以用户的专属 ID (uid) 作为文档名存储
-                await setDoc(doc(db, "travelPlanner", auth.currentUser.uid), {
+                // 用用户输入的密钥作为云端文件夹的名字！
+                await setDoc(doc(db, "travelPlanner", userSecretKey), {
                     draft: itineraryData, trips: savedTrips
                 });
-                updateSyncStatus("✅ 云端同步完成");
+                updateSyncStatus(`✅ 数据已同步 (房间: ***${userSecretKey.slice(-1)})`);
             } catch (e) {
-                console.error(e);
-                updateSyncStatus("❌ 权限拒绝或同步失败");
-                if(e.code === 'permission-denied') {
-                    alert("权限不足！请确认您使用的谷歌邮箱是否与数据库规则中设置的邮箱完全一致。");
-                }
+                console.error(e); updateSyncStatus("❌ 同步失败，请检查网络");
             }
         }
 
         async function loadFromCloud() {
-            if (!auth.currentUser) return;
-            updateSyncStatus("☁️ 正在读取云端数据...");
+            if (!userSecretKey) return;
+            updateSyncStatus("☁️ 正在拉取云端数据...");
             try {
-                // 读取时，也只读取自己 UID 下的数据
-                const docSnap = await getDoc(doc(db, "travelPlanner", auth.currentUser.uid));
+                const docSnap = await getDoc(doc(db, "travelPlanner", userSecretKey));
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     if (data.draft) itineraryData = data.draft.map(item => ({ ...item, location: { lat: item.location.lat, lng: item.location.lng } }));
                     if (data.trips) savedTrips = data.trips;
+                } else {
+                    // 如果文件不存在，说明这是一个全新的密钥房间
+                    itineraryData = []; savedTrips = [];
                 }
-                updateSyncStatus("✅ 数据已同步");
+                updateSyncStatus(`✅ 已连接云端 (房间: ***${userSecretKey.slice(-1)})`);
                 window.renderItinerary(); window.renderSavedTrips(); window.calculateAndDisplayRoute();
             } catch (e) {
-                console.error(e); updateSyncStatus("❌ 读取失败，可能是非授权邮箱");
+                console.error(e); updateSyncStatus("❌ 读取失败，请检查网络");
             }
         }
 
@@ -260,6 +279,9 @@
             });
 
             document.getElementById('trip-date').valueAsDate = new Date();
+            
+            // 地图加载完成后，执行一次密钥检查
+            checkLocalPinOnLoad();
         }
 
         window.saveTripRecord = function() {
